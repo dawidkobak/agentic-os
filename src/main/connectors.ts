@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
-import { readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { get } from "node:http";
-import { delimiter, join } from "node:path";
+import { delimiter, isAbsolute, join } from "node:path";
 import type {
   ConnectorReason,
   ConnectorState,
@@ -337,6 +337,65 @@ export function installDirs(
     );
   }
   return dirs;
+}
+
+/** The folders macOS login shells read through path_helper: /etc/paths, then /etc/paths.d. */
+function systemPathEntries(): string[] {
+  const files = ["/etc/paths"];
+  try {
+    files.push(
+      ...readdirSync("/etc/paths.d")
+        .sort()
+        .map((name) => join("/etc/paths.d", name)),
+    );
+  } catch {
+    // no extra path files
+  }
+  return files.flatMap((file) => {
+    try {
+      return readFileSync(file, "utf8").split(/\r?\n/);
+    } catch {
+      return [];
+    }
+  });
+}
+
+function isDirectory(path: string): boolean {
+  try {
+    return statSync(path).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * PATH for child processes, or undefined to keep the current one.
+ *
+ * macOS starts apps from the Dock or Finder with launchd's PATH only
+ * (/usr/bin:/bin:/usr/sbin:/sbin), so agents, git/gh and the commands they run
+ * miss Homebrew and per-user installs. This appends the system path files a
+ * login shell reads and the documented install folders above, keeping the
+ * current entries first and in order. Only existing absolute folders are
+ * added. Other platforms are unchanged.
+ */
+export function childProcessPath(
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform,
+  system: () => string[] = systemPathEntries,
+  exists: (path: string) => boolean = isDirectory,
+): string | undefined {
+  if (platform !== "darwin") return undefined;
+  const current = (env.PATH ?? "").split(":").filter(Boolean);
+  const added = [...system(), ...installDirs(env, platform)]
+    .map((entry) => entry.trim())
+    .filter(
+      (entry) =>
+        isAbsolute(entry) &&
+        !entry.includes(":") &&
+        !current.includes(entry) &&
+        exists(entry),
+    );
+  return [...new Set([...current, ...added])].join(":");
 }
 
 export function resolveOnPath(

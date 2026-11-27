@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { Terminals } from "../dist/main/terminals.js";
+import { Terminals, terminalShell } from "../dist/main/terminals.js";
 
 function setup(t) {
   const dir = mkdtempSync(join(tmpdir(), "agenting-terminal-test-"));
@@ -30,6 +30,32 @@ function setup(t) {
   return { terminals, project };
 }
 const open = (extra = {}) => ({ consent: true, cols: 100, rows: 24, ...extra });
+test("terminal shell: macOS opens the user's login shell, other platforms keep theirs", () => {
+  const files = new Set(["/bin/zsh", "/bin/bash", "/opt/homebrew/bin/fish"]);
+  const exists = (path) => files.has(path);
+  const login = (file, name) => ({ file, args: ["-l", "-i"], name });
+  assert.deepEqual(
+    terminalShell({ SHELL: "/opt/homebrew/bin/fish" }, "darwin", exists),
+    login("/opt/homebrew/bin/fish", "fish"),
+  );
+  // A missing, relative or absent SHELL falls back to the macOS default.
+  for (const SHELL of [undefined, "zsh", "/missing/shell"])
+    assert.deepEqual(terminalShell({ SHELL }, "darwin", exists), login("/bin/zsh", "zsh"));
+  assert.deepEqual(terminalShell({ SHELL: "/bin/zsh" }, "linux", exists), {
+    file: "/bin/bash",
+    args: ["-i"],
+    name: "bash",
+  });
+  assert.deepEqual(terminalShell({}, "linux", () => false), {
+    file: "/bin/sh",
+    args: ["-i"],
+    name: "sh",
+  });
+  const windows = terminalShell({ SystemRoot: "C:\\Windows" }, "win32", exists);
+  assert.equal(windows.name, "PowerShell");
+  assert.deepEqual(windows.args, ["-NoLogo"]);
+  assert.match(windows.file, /powershell\.exe$/);
+});
 test("disposing a terminal releases native workers so its host exits without force", async () => {
   const module = new URL("../dist/main/terminals.js", import.meta.url).href;
   const script = `import { Terminals } from ${JSON.stringify(module)}; import { mkdtempSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; const dir=mkdtempSync(join(tmpdir(),'agenting-pty-exit-')); const terminals=new Terminals(dir,()=> ''); terminals.open({consent:true,cols:100,rows:24}); await terminals.dispose(); rmSync(dir,{recursive:true,force:true,maxRetries:10,retryDelay:100}); console.log('DISPOSED');`;

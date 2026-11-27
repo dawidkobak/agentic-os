@@ -50,6 +50,12 @@ export const VIEW_SHORTCUTS: Partial<Record<View, string>> = {
   schedule: "0",
 };
 
+/** The key an Alt shortcut matches. On macOS Option+1 types "¡", so digits
+ * come from the physical key; other keys keep their value. */
+export function shortcutKey(event: Pick<KeyboardEvent, "key" | "code">): string {
+  return /^Digit[0-9]$/.test(event.code) ? event.code.slice(5) : event.key;
+}
+
 /** Screens reachable from the sidebar "More" group; it opens while one is active. */
 export const SECONDARY_VIEWS: readonly View[] = ["inbox", "terminal", "harness"];
 

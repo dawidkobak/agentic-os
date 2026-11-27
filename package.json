@@ -16,6 +16,7 @@
     "test": "node --test --experimental-test-isolation=none tests/*.test.mjs",
     "start": "npm run build && npm run runtime:install && electron .",
     "runtime:install": "node node_modules/electron/install.js",
+    "postinstall": "node scripts/node-pty-helper.mjs",
     "smoke": "node scripts/smoke.mjs",
     "smoke:headless": "xvfb-run -a node scripts/smoke.mjs",
     "pretest": "npm run build",
@@ -35,7 +36,8 @@
     "qa:calm": "node scripts/calm-qa.mjs",
     "qa:plugins": "node scripts/plugins-qa.mjs",
     "qa:onboarding": "node scripts/jev-qa.mjs && node scripts/onboarding-qa.mjs",
-    "qa:header": "node scripts/header-qa.mjs"
+    "qa:header": "node scripts/header-qa.mjs",
+    "qa:macos": "node scripts/macos-qa.mjs"
   },
   "dependencies": {
     "@lobehub/icons-static-svg": "1.101.0",

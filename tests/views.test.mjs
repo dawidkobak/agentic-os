@@ -51,6 +51,14 @@ test("Alt shortcuts are unique digits and point at real screens", () => {
   for (const view of views.SECONDARY_VIEWS) assert.ok(ALL.includes(view));
 });
 
+test("Alt shortcuts read the physical digit, so macOS Option+digit characters still match", () => {
+  assert.equal(views.shortcutKey({ key: "¡", code: "Digit1" }), "1");
+  assert.equal(views.shortcutKey({ key: "º", code: "Digit0" }), "0");
+  assert.equal(views.shortcutKey({ key: "2", code: "Digit2" }), "2");
+  assert.equal(views.shortcutKey({ key: "3", code: "Numpad3" }), "3");
+  assert.equal(views.shortcutKey({ key: "ArrowLeft", code: "ArrowLeft" }), "ArrowLeft");
+});
+
 test("back history skips repeats, never records a no-op and stays bounded", () => {
   const at = (view, project = "") => views.historyEntry(view, project);
   let stack = [];

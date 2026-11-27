@@ -22,10 +22,12 @@ import { Terminals } from "./terminals.js";
 import { currentProviderProbes, withProviderProbes } from "./adapters.js";
 import {
   defaultRunner,
+  childProcessPath,
   scanConnectors,
   withExecutionSettings,
   withCheckEvidence,
 } from "./connectors.js";
+import { applicationMenuTemplate } from "./app-menu.js";
 import { Supervisor } from "./supervisor.js";
 import { CodexAdapter } from "./providers.js";
 import { exact, text } from "./validate.js";
@@ -90,6 +92,10 @@ const expectedUrl = pathToFileURL(page).href;
 if (process.env.AGENTING_DATA_DIR)
   app.setPath("userData", process.env.AGENTING_DATA_DIR);
 app.setName("Agenting OS");
+// macOS apps started from the Dock or Finder get launchd's minimal PATH;
+// every child process (agents, git, gh, terminals) inherits this one.
+const childPath = childProcessPath();
+if (childPath) process.env.PATH = childPath;
 let store: Store;
 let restoreResult: ReturnType<typeof applyPendingRestore> = "none";
 let restarting = false;
@@ -142,7 +148,8 @@ app
   .whenReady()
   .then(async () => {
     if (!primaryInstance) return;
-    Menu.setApplicationMenu(null);
+    const menu = applicationMenuTemplate(process.platform, app.isPackaged);
+    Menu.setApplicationMenu(menu ? Menu.buildFromTemplate(menu) : null);
     mkdirSync(app.getPath("userData"), { recursive: true });
     restoreResult = applyPendingRestore(app.getPath("userData"));
     store = new Store(join(app.getPath("userData"), DATABASE));

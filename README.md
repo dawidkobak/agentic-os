@@ -73,7 +73,7 @@ Get-FileHash .\Agenting-OS-<wersja>-windows-x64-setup.exe -Algorithm SHA256
 
 ### Uruchomienie ze źródeł
 
-Wymagania: Node.js 24 lub 26, npm, Git i środowisko graficzne. Zalecaną wersję Node wskazuje [`.nvmrc`](.nvmrc). Kompilacja natywnego modułu terminala może wymagać Python 3 i narzędzi C++: Visual Studio Build Tools na Windows, `make` i `g++` na Linux lub Xcode Command Line Tools na macOS. Konfiguracja instalatora w repozytorium dotyczy Windows x64; CI sprawdza Windows i Linux.
+Wymagania: Node.js 24 lub 26, npm, Git i środowisko graficzne. Zalecaną wersję Node wskazuje [`.nvmrc`](.nvmrc). Kompilacja natywnego modułu terminala może wymagać Python 3 i narzędzi C++: Visual Studio Build Tools na Windows, `make` i `g++` na Linux lub Xcode Command Line Tools na macOS. Konfiguracja instalatora w repozytorium dotyczy Windows x64; CI sprawdza Windows i Linux. Na macOS (Apple Silicon) aplikację uruchamiasz ze źródeł; `npm run qa:macos` sprawdza menu, skróty, PATH i terminal tak, jakby aplikację uruchomiono z Docka. Instalatora dla macOS jeszcze nie ma.
 
 ```sh
 git clone https://github.com/aievolutionpl/agentic-os.git
@@ -122,8 +122,8 @@ Aktywna rozmowa ma szerszy obszar odpowiedzi i kompaktowe pole wpisywania. W sze
 
 | Skrót | Ekran |
 | --- | --- |
-| `Alt+1` … `Alt+8` | Centrum, Czaty, Terminal, Praca i pytania, Skille, Pamięć, Połączenia, Limity |
-| `Alt+9` / `Alt+0` | Pluginy / ScheduleJob |
+| `Alt+1` … `Alt+8` (macOS: `⌥1` … `⌥8`) | Centrum, Czaty, Terminal, Praca i pytania, Skille, Pamięć, Połączenia, Limity |
+| `Alt+9` / `Alt+0` (macOS: `⌥9` / `⌥0`) | Pluginy / ScheduleJob |
 | `Alt+←` lub boczny przycisk myszy „wstecz” | Poprzedni ekran (także strzałka obok ścieżki w nagłówku) |
 
 Tytuł okna pokazuje bieżący ekran. Grupa „Więcej” w sidebarze otwiera się sama, gdy aktywny jest Terminal, Harness lub Praca i pytania.
@@ -188,6 +188,7 @@ npm run qa:calm
 npm run qa:plugins
 npm run qa:harness-studio
 npm run release:audit
+npm run qa:macos   # tylko macOS: menu, PATH jak z Docka, terminal
 ```
 
 Testy UI uruchamiają Electron i wymagają środowiska graficznego; CI na Linux korzysta z Xvfb. Audyt wydania sprawdza m.in. lokalne linki dokumentacji, katalog licencji i przypięcie skili. Nie jest pełnym audytem bezpieczeństwa.

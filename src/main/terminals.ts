@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync, realpathSync, statSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, realpathSync, statSync } from "node:fs";
+import { basename, isAbsolute, join } from "node:path";
 import { createRequire } from "node:module";
 import { execFile } from "node:child_process";
 import type { IPty } from "node-pty";
@@ -24,6 +24,48 @@ function dimension(value: unknown, min: number, max: number): number {
 }
 
 const WINDOWS = process.platform === "win32";
+
+function isFile(path: string): boolean {
+  try {
+    return statSync(path).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The shell a user terminal starts. Windows: PowerShell. macOS: the user's
+ * shell ($SHELL, zsh by default) started as a login shell like Terminal.app
+ * does, so its profile sets PATH even when the app was started from the Dock.
+ * Linux: interactive bash.
+ */
+export function terminalShell(
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform,
+  exists: (path: string) => boolean = isFile,
+): { file: string; args: string[]; name: string } {
+  if (platform === "win32")
+    return {
+      file: join(
+        env.SystemRoot || "C:\\Windows",
+        "System32",
+        "WindowsPowerShell",
+        "v1.0",
+        "powershell.exe",
+      ),
+      args: ["-NoLogo"],
+      name: "PowerShell",
+    };
+  if (platform === "darwin") {
+    const login = env.SHELL;
+    const file = [login, "/bin/zsh", "/bin/bash"].find(
+      (path): path is string => !!path && isAbsolute(path) && exists(path),
+    );
+    if (file) return { file, args: ["-l", "-i"], name: basename(file) };
+  }
+  const file = exists("/bin/bash") ? "/bin/bash" : "/bin/sh";
+  return { file, args: ["-i"], name: basename(file) };
+}
 
 /** node-pty 1.1.0 leaves its ConPTY output worker alive after an external tree
  * kill or natural shell exit. Dispose only its I/O bridge, never call kill()
@@ -87,18 +129,7 @@ export class Terminals {
     } catch {
       throw Error("TERMINAL_FOLDER_REQUIRED");
     }
-    const windows = process.platform === "win32";
-    const shell = windows
-      ? join(
-          process.env.SystemRoot || "C:\\Windows",
-          "System32",
-          "WindowsPowerShell",
-          "v1.0",
-          "powershell.exe",
-        )
-      : existsSync("/bin/bash")
-        ? "/bin/bash"
-        : "/bin/sh";
+    const shell = terminalShell();
     const env: NodeJS.ProcessEnv = { ...process.env, TERM: "xterm-256color" };
     // Electron's launcher variables must not turn a CLI's Node into Electron.
     delete env.ELECTRON_RUN_AS_NODE;
@@ -107,7 +138,7 @@ export class Terminals {
     try {
       // A missing native build must fail this terminal request, not app startup.
       const { spawn } = require("node-pty") as typeof import("node-pty");
-      child = spawn(shell, windows ? ["-NoLogo"] : ["-i"], {
+      child = spawn(shell.file, shell.args, {
         name: "xterm-256color",
         cwd,
         env,
@@ -121,7 +152,7 @@ export class Terminals {
       id: randomUUID(),
       projectId,
       cwd,
-      shell: windows ? "PowerShell" : shell.split("/").pop()!,
+      shell: shell.name,
       state: "running",
       exitCode: null,
       createdAt: Date.now(),

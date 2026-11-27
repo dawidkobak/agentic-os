@@ -53,7 +53,7 @@ import "./glass.css";
 import "./matrix.css";
 import "./polish.css";
 import { MatrixRain } from "./MatrixRain";
-import { type HistoryEntry, type View, VIEW_SHORTCUTS, historyEntry, pushHistory, viewLabel } from "./views";
+import { type HistoryEntry, type View, VIEW_SHORTCUTS, historyEntry, pushHistory, shortcutKey, viewLabel } from "./views";
 import { ProjectOverview } from "./ProjectOverview";
 import { buildCommands } from "./app-commands";
 import { SettingsDialog } from "./SettingsDialog";
@@ -272,7 +272,7 @@ function App() {
           return;
         }
         const nextView = (Object.keys(VIEW_SHORTCUTS) as View[]).find(
-          (id) => VIEW_SHORTCUTS[id] === event.key,
+          (id) => VIEW_SHORTCUTS[id] === shortcutKey(event),
         );
         if (nextView) {
           event.preventDefault();

@@ -59,7 +59,7 @@ Captured on 24 October 2026. The [gallery capture script](scripts/release-galler
 
 Check [GitHub Releases](https://github.com/aievolutionpl/agentic-os/releases) for available Windows x64 installers and release notes. Where checksums are supplied, compare the downloaded installer's SHA-256 with `SHA256SUMS.txt`.
 
-To run from source, install Node.js 24 or 26, npm and Git. The recommended Node version is in [`.nvmrc`](.nvmrc). A graphical environment is required. Building the native terminal module may require Python 3 and C++ tools: Visual Studio Build Tools on Windows, make/g++ on Linux, or Xcode Command Line Tools on macOS. The installer configuration targets Windows x64; CI verifies Windows and Linux.
+To run from source, install Node.js 24 or 26, npm and Git. The recommended Node version is in [`.nvmrc`](.nvmrc). A graphical environment is required. Building the native terminal module may require Python 3 and C++ tools: Visual Studio Build Tools on Windows, make/g++ on Linux, or Xcode Command Line Tools on macOS. The installer configuration targets Windows x64; CI verifies Windows and Linux. On macOS (Apple Silicon) run the app from source; `npm run qa:macos` checks the menu, shortcuts, PATH and terminal as if the app were started from the Dock. There is no macOS installer yet.
 
 ```sh
 git clone https://github.com/aievolutionpl/agentic-os.git
@@ -90,7 +90,7 @@ Select a specific branch with `git switch <branch>` before installing dependenci
 | ScheduleJob | One-time, daily and selected-weekday schedules, pause controls and links to results. |
 | Terminal and Git | Native PTY terminal, repository inspection, diff viewing and result export. |
 
-The seven visible palettes are **Pure White**, **Pearl**, **Light Orange**, **Midnight**, **Graphite**, **AI Evolution** and **Matrix Terminal**. Themes include the sidebar and can also be picked from a preview gallery in Settings. Menus, the command palette, toasts, header controls and the composer use a liquid glass material (translucency, background blur and a light rim); "Reduce glass and scanline effects" or the system reduce-transparency setting makes them solid. Matrix Terminal uses phosphor green on black, monospace type, faint CRT scanlines and a digital rain behind the content; the rain freezes with "Reduce motion" or the system reduced-motion setting. "Plain background" removes the rain and scanlines; "Reduce glass and scanline effects" removes the scanlines. Settings control content width, chat text size, project density, motion and glass effects. Active conversations have a compact composer and wider transcript. Wide windows combine the header and quotas into one row; smaller windows wrap controls. `Ctrl+K` / `Cmd+K` opens the command palette. `Alt+1`…`Alt+9` and `Alt+0` jump between screens, and `Alt+←`, the mouse back button or the arrow next to the header path returns to the previous screen. The window title follows the current screen.
+The seven visible palettes are **Pure White**, **Pearl**, **Light Orange**, **Midnight**, **Graphite**, **AI Evolution** and **Matrix Terminal**. Themes include the sidebar and can also be picked from a preview gallery in Settings. Menus, the command palette, toasts, header controls and the composer use a liquid glass material (translucency, background blur and a light rim); "Reduce glass and scanline effects" or the system reduce-transparency setting makes them solid. Matrix Terminal uses phosphor green on black, monospace type, faint CRT scanlines and a digital rain behind the content; the rain freezes with "Reduce motion" or the system reduced-motion setting. "Plain background" removes the rain and scanlines; "Reduce glass and scanline effects" removes the scanlines. Settings control content width, chat text size, project density, motion and glass effects. Active conversations have a compact composer and wider transcript. Wide windows combine the header and quotas into one row; smaller windows wrap controls. `Ctrl+K` / `Cmd+K` opens the command palette. `Alt+1`…`Alt+9` and `Alt+0` (`⌥1`…`⌥0` on macOS) jump between screens, and `Alt+←`, the mouse back button or the arrow next to the header path returns to the previous screen. The window title follows the current screen.
 
 ![Matrix Terminal](docs/images/matrix-terminal.png)
 
@@ -155,6 +155,7 @@ npm run qa:calm
 npm run qa:plugins
 npm run qa:harness-studio
 npm run release:audit
+npm run qa:macos   # macOS only: menu, Dock-like PATH, terminal
 ```
 
 UI checks require a graphical environment; Linux CI uses Xvfb. The release audit checks local documentation links, license inventory and skill pinning. It is not a comprehensive security audit.

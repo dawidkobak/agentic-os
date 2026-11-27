@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **macOS from source** (Apple Silicon, `npm start`): the terminal works. node-pty 1.1.0 publishes its macOS `spawn-helper` without the executable bit, so every terminal failed with `posix_spawnp failed`; a `postinstall` step restores it. macOS gets an application menu, so Cmd+C/V/X/A/Z and Cmd+Q work; builds run from source add reload and developer tools, while Windows and Linux keep no menu bar. Child processes get the `/etc/paths`, Homebrew and per-user install folders that a Dock launch lacks, and the terminal opens the user's login shell (`$SHELL -l`). `⌥`+digit screen shortcuts read the physical key, so they work on macOS. `npm run qa:macos` checks this against a Dock-like launch.
+
 - **Visual polish** (design critique, `polish.css`, all seven palettes): your messages are compact accent-tinted bubbles on the right, the agent's answers keep the full width. The composer is one writing surface with no inner frame or resize grip. With no subscription connected, "Connect subscriptions" joins the header row instead of taking a second one. Settings checkboxes are square and section titles read as headings. The project tree no longer sits in an empty framed box. On phones the conversation gets about six times more room (secondary metadata and the shortcut hint are hidden, the composer starts smaller). Measured text contrast of the changed elements is at least 5.2:1 in every palette. [Before/after](docs/images/polish-v5).
 
 - **Faster long conversations** (Roadmap v5, sprint S1): each message is a memoized component compared field by field, so typing in the composer or a chat refresh no longer re-parses Markdown for the whole history. Messages far from the viewport use `content-visibility: auto`; the newest six stay fully rendered.

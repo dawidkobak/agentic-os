@@ -7,6 +7,7 @@ import {
   scanConnectors,
   resolveOnPath,
   installDirs,
+  childProcessPath,
   defaultHttpJson,
 } from "../dist/main/connectors.js";
 import { Store } from "../dist/main/store.js";
@@ -191,6 +192,30 @@ test("agents installed outside PATH are found in documented install folders, nat
     rmSync(home, { recursive: true, force: true });
     rmSync(empty, { recursive: true, force: true });
   }
+});
+
+test("macOS child processes get the login-shell folders a Dock launch lacks, in a stable order", () => {
+  const home = "/Users/someone";
+  const folders = new Set([
+    "/usr/local/bin",
+    "/Library/Apple/usr/bin",
+    "/opt/homebrew/bin",
+    join(home, ".local", "bin"),
+  ]);
+  const exists = (path) => folders.has(path);
+  // /etc/paths and /etc/paths.d entries: blanks, relative and missing folders are skipped.
+  const system = () => ["/usr/local/bin", "/usr/bin", "", "relative/bin", "/Library/Apple/usr/bin", "/missing/bin"];
+  const dock = { PATH: "/usr/bin:/bin:/usr/sbin:/sbin", HOME: home };
+  assert.equal(
+    childProcessPath(dock, "darwin", system, exists),
+    ["/usr/bin:/bin:/usr/sbin:/sbin", "/usr/local/bin", "/Library/Apple/usr/bin", join(home, ".local", "bin"), "/opt/homebrew/bin"].join(":"),
+  );
+  // A launch from a terminal already has them: nothing is reordered or repeated.
+  const shell = ["/opt/homebrew/bin", join(home, ".local", "bin"), "/usr/local/bin", "/usr/bin", "/bin", "/Library/Apple/usr/bin"].join(":");
+  assert.equal(childProcessPath({ PATH: shell, HOME: home }, "darwin", system, exists), shell);
+  // Windows and Linux keep their own PATH.
+  assert.equal(childProcessPath(dock, "linux", system, exists), undefined);
+  assert.equal(childProcessPath(dock, "win32", system, exists), undefined);
 });
 
 test("other agent CLIs appear only when installed, as detected with a planned adapter", async () => {
