@@ -16,6 +16,21 @@ files:
   - resources/skills/**/*
   - src/renderer/fonts/*OFL.txt
   - docs/research/harness-assets-2026-10-19.md
+mac:
+  icon: build/icon.png
+  category: public.app-category.developer-tools
+  target:
+    - target: dmg
+      arch: [arm64]
+  # No Apple Developer ID: an ad-hoc signature runs on this Mac but is not
+  # notarized for distribution. Hardened runtime (needed only for
+  # notarization) would make ad-hoc builds fail to load native modules.
+  identity: "-"
+  hardenedRuntime: false
+  extendInfo:
+    NSMicrophoneUsageDescription: Agenting OS uses the microphone for local dictation.
+dmg:
+  artifactName: Agenting-OS-${version}-macos-arm64.${ext}
 win:
   icon: build/icon.ico
   target:

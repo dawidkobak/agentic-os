@@ -73,7 +73,7 @@ Get-FileHash .\Agenting-OS-<wersja>-windows-x64-setup.exe -Algorithm SHA256
 
 ### Uruchomienie ze źródeł
 
-Wymagania: Node.js 24 lub 26, npm, Git i środowisko graficzne. Zalecaną wersję Node wskazuje [`.nvmrc`](.nvmrc). Kompilacja natywnego modułu terminala może wymagać Python 3 i narzędzi C++: Visual Studio Build Tools na Windows, `make` i `g++` na Linux lub Xcode Command Line Tools na macOS. Konfiguracja instalatora w repozytorium dotyczy Windows x64; CI sprawdza Windows i Linux. Na macOS (Apple Silicon) aplikację uruchamiasz ze źródeł; `npm run qa:macos` sprawdza menu, skróty, PATH i terminal tak, jakby aplikację uruchomiono z Docka. Instalatora dla macOS jeszcze nie ma.
+Wymagania: Node.js 24 lub 26, npm, Git i środowisko graficzne. Zalecaną wersję Node wskazuje [`.nvmrc`](.nvmrc). Kompilacja natywnego modułu terminala może wymagać Python 3 i narzędzi C++: Visual Studio Build Tools na Windows, `make` i `g++` na Linux lub Xcode Command Line Tools na macOS. Instalator Windows x64 buduje CI, które sprawdza Windows i Linux. Na macOS (Apple Silicon) aplikację uruchamiasz ze źródeł albo budujesz ją lokalnie (`npm run package:mac`, niżej); `npm run qa:macos` sprawdza menu, skróty, PATH i terminal tak, jakby aplikację uruchomiono z Docka.
 
 ```sh
 git clone https://github.com/aievolutionpl/agentic-os.git
@@ -199,6 +199,17 @@ Budowanie i sprawdzanie instalatora Windows:
 npm run package:win
 npm run smoke:package
 ```
+
+Budowanie aplikacji macOS (Apple Silicon), sprawdzenie i instalacja:
+
+```sh
+npm run package:mac
+npm run smoke:package
+AGENTING_PACKAGED_EXE="release/mac-arm64/Agenting OS.app/Contents/MacOS/Agenting OS" npm run qa:macos
+ditto "release/mac-arm64/Agenting OS.app" "/Applications/Agenting OS.app"
+```
+
+Powstają `release/mac-arm64/Agenting OS.app` i `release/Agenting-OS-<wersja>-macos-arm64.dmg` z podpisem ad-hoc: działają na Macu, na którym je zbudowano. Do dystrybucji potrzebny jest podpis Developer ID i notaryzacja. Przed instalacją nowej wersji zamknij aplikację i usuń poprzednią z `/Applications`. Ikonę macOS generuje z `build/icon.svg` polecenie `npx electron scripts/mac-icon.mjs`.
 
 ## Dane, licencje i kontakt
 

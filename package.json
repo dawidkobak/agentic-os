@@ -24,6 +24,7 @@
     "qa:contrast": "node scripts/contrast-qa.mjs",
     "probe:adapters": "node scripts/probe-adapters.mjs",
     "package:win": "npm run build && npm run runtime:install && electron-builder --win nsis --x64 --publish never",
+    "package:mac": "npm run build && npm run runtime:install && electron-builder --mac --arm64 -c.npmRebuild=false --publish never",
     "smoke:package": "node scripts/package-smoke.mjs",
     "qa:tools": "node scripts/tools-qa.mjs",
     "qa:workspace": "node scripts/workspace-qa.mjs",

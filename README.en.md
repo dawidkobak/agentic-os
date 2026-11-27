@@ -59,7 +59,7 @@ Captured on 24 October 2026. The [gallery capture script](scripts/release-galler
 
 Check [GitHub Releases](https://github.com/aievolutionpl/agentic-os/releases) for available Windows x64 installers and release notes. Where checksums are supplied, compare the downloaded installer's SHA-256 with `SHA256SUMS.txt`.
 
-To run from source, install Node.js 24 or 26, npm and Git. The recommended Node version is in [`.nvmrc`](.nvmrc). A graphical environment is required. Building the native terminal module may require Python 3 and C++ tools: Visual Studio Build Tools on Windows, make/g++ on Linux, or Xcode Command Line Tools on macOS. The installer configuration targets Windows x64; CI verifies Windows and Linux. On macOS (Apple Silicon) run the app from source; `npm run qa:macos` checks the menu, shortcuts, PATH and terminal as if the app were started from the Dock. There is no macOS installer yet.
+To run from source, install Node.js 24 or 26, npm and Git. The recommended Node version is in [`.nvmrc`](.nvmrc). A graphical environment is required. Building the native terminal module may require Python 3 and C++ tools: Visual Studio Build Tools on Windows, make/g++ on Linux, or Xcode Command Line Tools on macOS. CI builds the Windows x64 installer and verifies Windows and Linux. On macOS (Apple Silicon) run the app from source or build it locally (`npm run package:mac`, below); `npm run qa:macos` checks the menu, shortcuts, PATH and terminal as if the app were started from the Dock.
 
 ```sh
 git clone https://github.com/aievolutionpl/agentic-os.git
@@ -166,6 +166,17 @@ Build and verify a Windows installer:
 npm run package:win
 npm run smoke:package
 ```
+
+Build, verify and install the macOS app (Apple Silicon):
+
+```sh
+npm run package:mac
+npm run smoke:package
+AGENTING_PACKAGED_EXE="release/mac-arm64/Agenting OS.app/Contents/MacOS/Agenting OS" npm run qa:macos
+ditto "release/mac-arm64/Agenting OS.app" "/Applications/Agenting OS.app"
+```
+
+This produces `release/mac-arm64/Agenting OS.app` and `release/Agenting-OS-<version>-macos-arm64.dmg` with an ad-hoc signature: they run on the Mac that built them. Distribution needs a Developer ID signature and notarization. Quit the app and remove the previous copy from `/Applications` before installing a new build. `npx electron scripts/mac-icon.mjs` renders the macOS icon from `build/icon.svg`.
 
 ## Data, licenses and support
 

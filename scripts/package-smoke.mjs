@@ -8,13 +8,14 @@ const profile = mkdtempSync(join(tmpdir(), "agenting-package-")),
 mkdirSync(output, { recursive: true });
 const env = { ...process.env, AGENTING_DATA_DIR: profile };
 delete env.ELECTRON_RUN_AS_NODE;
+const unpacked =
+  process.platform === "darwin"
+    ? "release/mac-arm64/Agenting OS.app/Contents/MacOS/Agenting OS"
+    : "release/win-unpacked/Agenting OS.exe";
 let desktop;
 try {
   desktop = await electron.launch({
-    executablePath: resolve(
-      process.env.AGENTING_PACKAGED_EXE ||
-        "release/win-unpacked/Agenting OS.exe",
-    ),
+    executablePath: resolve(process.env.AGENTING_PACKAGED_EXE || unpacked),
     args:
       process.env.AGENTING_TEST_NO_SANDBOX === "1"
         ? ["--no-sandbox", "--no-zygote"]

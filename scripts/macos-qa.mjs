@@ -1,7 +1,9 @@
-// macOS checks of a source build started the way the Dock starts an app:
-// launchd's minimal PATH and an isolated profile. Covers the application menu
-// (editing/quit keys, developer tools from source), PATH for child processes,
-// a real login-shell terminal and Option+digit screen shortcuts.
+// macOS checks of the app started the way the Dock starts it: launchd's
+// minimal PATH and an isolated profile. Covers the application menu
+// (editing/quit keys; developer tools only from source), PATH for child
+// processes, a real login-shell terminal and Option+digit screen shortcuts.
+// Source build by default; AGENTING_PACKAGED_EXE checks a packaged app, e.g.
+// "release/mac-arm64/Agenting OS.app/Contents/MacOS/Agenting OS".
 import { _electron as electron } from "playwright";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
@@ -24,7 +26,14 @@ const env = {
   PATH: "/usr/bin:/bin:/usr/sbin:/sbin",
   AGENTING_DATA_DIR: profile,
 };
-const desktop = await electron.launch({ args: [resolve(".")], env, timeout: 30000 });
+const packaged = process.env.AGENTING_PACKAGED_EXE;
+const desktop = await electron.launch({
+  ...(packaged
+    ? { executablePath: resolve(packaged), args: [] }
+    : { args: [resolve(".")] }),
+  env,
+  timeout: 30000,
+});
 try {
   const page = await desktop.firstWindow();
   await page.waitForFunction(() => document.title.includes("Agenting OS"));
@@ -37,11 +46,17 @@ try {
     })),
   }));
   const menu = Object.fromEntries(main.menu.map((item) => [item.role, item.items]));
-  assert.deepEqual(Object.keys(menu), ["appmenu", "editmenu", "viewmenu", "windowmenu"]);
+  assert.deepEqual(
+    Object.keys(menu),
+    packaged
+      ? ["appmenu", "editmenu", "windowmenu"]
+      : ["appmenu", "editmenu", "viewmenu", "windowmenu"],
+  );
   for (const role of ["undo", "redo", "cut", "copy", "paste", "selectall"])
     assert.ok(menu.editmenu.includes(role), `Edit menu lacks ${role}`);
   assert.ok(menu.appmenu.includes("quit"), "App menu lacks Quit");
-  assert.ok(menu.viewmenu.includes("toggledevtools"), "source build lacks developer tools");
+  if (!packaged)
+    assert.ok(menu.viewmenu.includes("toggledevtools"), "source build lacks developer tools");
 
   const childPath = main.path.split(":");
   for (const folder of ["/opt/homebrew/bin", "/usr/local/bin", join(homedir(), ".local", "bin")])
@@ -87,7 +102,7 @@ try {
   await page.waitForFunction(() => document.title.startsWith("Terminal"), null, { timeout: 5000 });
 
   console.log(
-    `PASS qa:macos — menu ${Object.keys(menu).join("/")}; child PATH ${childPath.length} folders; ` +
+    `PASS qa:macos (${packaged ? "packaged" : "source"}) — menu ${Object.keys(menu).join("/")}; child PATH ${childPath.length} folders; ` +
       `terminal ${session.shell} finds node and git; Option+3 opens Terminal`,
   );
 } finally {
